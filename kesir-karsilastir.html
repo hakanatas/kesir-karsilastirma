@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kesirleri Karşılaştır!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caudex:wght@400;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+/* ============================================
+   5. Sınıf Kesir Karşılaştırma Oyunu
+   Klavye Oyunu teması - açık, sıcak, temiz
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --teal: #22495A;
+    --teal-dark: #1A3642;
+    --teal-light: #2d6a7e;
+    --beige: #D8C7BD;
+    --beige-light: #F2EBE7;
+    --cream: #FAFAFA;
+    --white: #ffffff;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-800: #1f2937;
+    --green: #22c55e;
+    --green-dark: #16a34a;
+    --green-light: #bbf7d0;
+    --red: #ef4444;
+    --red-dark: #dc2626;
+    --red-light: #fecaca;
+    --orange: #f97316;
+    --font-display: 'Caudex', Georgia, serif;
+    --font-sans: 'Outfit', system-ui, -apple-system, sans-serif;
+    --radius: 16px;
+    --radius-sm: 8px;
+    --shadow-card: 0 4px 6px -1px rgba(0,0,0,.04), 0 2px 4px -1px rgba(0,0,0,.02);
+    --shadow-lg: 0 8px 25px rgba(0,0,0,.08);
+    --shadow-xl: 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1);
+}
+
+body {
+    font-family: var(--font-sans);
+    background: var(--cream);
+    color: var(--gray-800);
+    min-height: 100vh;
+    overflow: hidden;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: -200px;
+    right: -200px;
+    width: 500px;
+    height: 500px;
+    background: rgba(216, 199, 189, 0.15);
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+body::after {
+    content: '';
+    position: fixed;
+    bottom: -250px;
+    left: -200px;
+    width: 600px;
+    height: 600px;
+    background: rgba(34, 73, 90, 0.06);
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+::selection {
+    background: var(--beige);
+    color: var(--teal);
+}
+
+.screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+.screen.active {
+    display: flex;
+}
+
+.loading-content {
+    text-align: center;
+}
+
+.spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--gray-200);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 24px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading-content h2 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--teal);
+    margin-bottom: 8px;
+}
+
+.loading-content p {
+    font-size: 0.95rem;
+    color: var(--gray-500);
+}
+
+.welcome-content {
+    text-align: center;
+    padding: 40px;
+    max-width: 800px;
+}
+
+.title-main {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--teal);
+    margin-bottom: 12px;
+    letter-spacing: 0.02em;
+}
+
+.subtitle {
+    font-size: 1.1rem;
+    color: var(--gray-500);
+    margin-bottom: 40px;
+    font-weight: 400;
+}
+
+.gesture-preview {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+}
+
+.gesture-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    text-align: center;
+    border: 1px solid rgba(229, 231, 235, 0.5);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.2s, box-shadow 0.2s;
+    min-width: 155px;
+}
+
+.gesture-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.gesture-icon {
+    font-size: 2.8rem;
+    margin-bottom: 8px;
+}
+
+.gesture-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.gesture-symbol {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--teal);
+    margin-bottom: 4px;
+}
+
+.gesture-desc {
+    font-size: 0.85rem;
+    color: var(--gray-400);
+}
+
+.btn {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.btn-primary {
+    background: var(--teal);
+    color: var(--white);
+    box-shadow: 0 2px 8px rgba(34, 73, 90, 0.25);
+}
+
+.btn-primary:hover {
+    background: var(--teal-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(34, 73, 90, 0.35);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    background: var(--white);
+    color: var(--teal);
+    border: 1px solid var(--gray-200);
+    padding: 12px 28px;
+    font-size: 0.95rem;
+}
+
+.btn-secondary:hover {
+    background: var(--gray-50);
+    border-color: var(--beige);
+}
+
+.btn-large {
+    padding: 14px 44px;
+    font-size: 1.15rem;
+    border-radius: var(--radius);
+}
+
+.btn-fallback {
+    background: var(--white);
+    color: var(--teal);
+    padding: 14px 24px;
+    font-size: 1.1rem;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+}
+
+.btn-fallback:hover {
+    background: var(--beige-light);
+    border-color: var(--beige);
+}
+
+.instructions-content {
+    text-align: center;
+    padding: 32px;
+    max-width: 800px;
+    max-height: 95vh;
+    overflow-y: auto;
+}
+
+.instructions-content h2 {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    color: var(--teal);
+    margin-bottom: 24px;
+}
+
+.instructions-steps {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.step {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 20px;
+    max-width: 220px;
+    text-align: center;
+    border: 1px solid rgba(229, 231, 235, 0.5);
+    box-shadow: var(--shadow-card);
+}
+
+.step-number {
+    width: 36px;
+    height: 36px;
+    background: var(--teal);
+    color: var(--white);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    margin: 0 auto 12px;
+}
+
+.step p {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--gray-600);
+}
+
+.practice-area {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(229, 231, 235, 0.5);
+    box-shadow: var(--shadow-card);
+}
+
+.practice-area h3 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--teal);
+    margin-bottom: 6px;
+}
+
+.practice-area > p {
+    color: var(--gray-500);
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+}
+
+.practice-camera-row {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.practice-result {
+    position: absolute;
+    left: calc(50% + 216px);
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: center;
+    width: 140px;
+}
+
+.detected-gesture {
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
+    min-height: 72px;
+    background: var(--beige-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--gray-400);
+    margin: 0 auto 8px;
+    border: 2px solid var(--gray-200);
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+}
+
+.detected-gesture.active {
+    border-color: var(--green);
+    background: var(--green-light);
+    color: var(--green-dark);
+}
+
+.camera-container {
+    width: 400px;
+    height: 300px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: relative;
+    border: 2px solid var(--gray-200);
+    background: var(--gray-100);
+    box-shadow: var(--shadow-card);
+    flex-shrink: 0;
+    will-change: transform;
+    transform: translateZ(0);
+}
+
+.camera-container video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+}
+
+.camera-container canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(-1);
+}
+
+.hold-progress {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90px;
+    height: 90px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.hold-progress.visible {
+    opacity: 1;
+}
+
+.hold-progress svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.hold-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.5);
+    stroke-width: 5;
+}
+
+.hold-fg {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 283;
+    stroke-dashoffset: 283;
+    transition: stroke-dashoffset 0.1s linear;
+    filter: drop-shadow(0 0 4px rgba(34, 197, 94, 0.5));
+}
+
+#screen-game {
+    flex-direction: column;
+}
+
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--gray-200);
+    z-index: 20;
+}
+
+.progress-info {
+    flex: 1;
+    margin-right: 24px;
+}
+
+#question-counter {
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.progress-bar {
+    height: 8px;
+    background: var(--gray-100);
+    border-radius: 999px;
+    overflow: hidden;
+    max-width: 400px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+    border-radius: 999px;
+    transition: width 0.4s ease;
+    width: 0%;
+}
+
+.score-display {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--teal);
+}
+
+.game-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 20px;
+    gap: 20px;
+    padding-top: 40px;
+}
+
+.question-card {
+    background: var(--white);
+    color: var(--gray-800);
+    border-radius: var(--radius);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border: 1px solid rgba(229, 231, 235, 0.5);
+    box-shadow: var(--shadow-lg);
+    animation: card-enter 0.4s ease-out;
+    min-height: 100px;
+}
+
+@keyframes card-enter {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.question-card.shake {
+    animation: shake 0.4s both;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+}
+
+.question-card.correct-flash {
+    animation: correct-flash 0.6s ease;
+}
+
+@keyframes correct-flash {
+    0% { box-shadow: var(--shadow-lg); }
+    50% { box-shadow: 0 0 30px rgba(34, 197, 94, 0.3); border-color: var(--green); }
+    100% { box-shadow: var(--shadow-lg); }
+}
+
+.question-left,
+.question-right {
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.question-dots {
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+}
+
+.dot-pulse {
+    display: inline-block;
+    width: 56px;
+    height: 56px;
+    line-height: 56px;
+    text-align: center;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--teal);
+    background: var(--beige-light);
+    border-radius: 50%;
+    border: 2px dashed var(--beige);
+    animation: pulse-border 2s ease infinite;
+}
+
+@keyframes pulse-border {
+    0%, 100% { border-color: var(--beige); opacity: 1; }
+    50% { border-color: var(--gray-300); opacity: 0.6; }
+}
+
+.fraction {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+.fraction .numerator {
+    border-bottom: 3px solid currentColor;
+    padding: 0 8px 4px;
+}
+
+.fraction .denominator {
+    padding: 4px 8px 0;
+}
+
+.mixed-number {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.mixed-number .whole {
+    font-size: inherit;
+}
+
+.percent-value {
+    font-size: inherit;
+}
+
+.decimal-value {
+    font-size: inherit;
+}
+
+.game-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.camera-section {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 400px;
+}
+
+.gesture-status {
+    position: absolute;
+    left: calc(100% + 16px);
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: center;
+    width: 140px;
+}
+
+.gesture-status p {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    width: 140px;
+    min-height: 2.4em;
+}
+
+.gesture-guide {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.guide-item {
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    border: 1px solid var(--gray-200);
+    box-shadow: var(--shadow-card);
+}
+
+.guide-icon {
+    font-size: 1.2rem;
+}
+
+.guide-text {
+    font-weight: 600;
+    color: var(--teal);
+}
+
+.fallback-buttons {
+    text-align: center;
+}
+
+.fallback-buttons.hidden {
+    display: none;
+}
+
+.fallback-label {
+    font-size: 0.85rem;
+    color: var(--gray-500);
+    margin-bottom: 12px;
+}
+
+.fallback-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.feedback-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(4px);
+}
+
+.feedback-overlay.hidden {
+    display: none;
+}
+
+.feedback-content {
+    text-align: center;
+    background: var(--white);
+    padding: 40px 56px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-xl);
+    animation: feedback-pop 0.3s ease-out;
+}
+
+@keyframes feedback-pop {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.feedback-icon {
+    font-size: 4rem;
+    margin-bottom: 12px;
+}
+
+.feedback-text {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.feedback-detail {
+    font-size: 1.1rem;
+    color: var(--gray-500);
+}
+
+.feedback-content.correct .feedback-text {
+    color: var(--green-dark);
+}
+
+.feedback-content.incorrect .feedback-text {
+    color: var(--red-dark);
+}
+
+#confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 200;
+}
+
+.result-content {
+    text-align: center;
+    padding: 40px;
+    max-width: 500px;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-xl);
+    border: 1px solid rgba(229, 231, 235, 0.5);
+}
+
+.result-content h2 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--teal);
+    margin-bottom: 16px;
+}
+
+.result-score {
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--teal);
+    margin-bottom: 12px;
+}
+
+.result-stars {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+    letter-spacing: 6px;
+}
+
+.result-message {
+    font-size: 1.1rem;
+    color: var(--gray-600);
+    margin-bottom: 20px;
+}
+
+.result-details {
+    font-size: 0.9rem;
+    color: var(--gray-400);
+    margin-bottom: 28px;
+}
+
+.result-content .btn {
+    margin: 6px;
+}
+
+.review-content {
+    text-align: center;
+    padding: 32px;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-xl);
+    border: 1px solid rgba(229, 231, 235, 0.5);
+}
+
+.review-content h2 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--teal);
+    margin-bottom: 20px;
+}
+
+.review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.review-item {
+    background: var(--gray-50);
+    border-radius: var(--radius-sm);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+    border: 1px solid var(--gray-200);
+}
+
+.review-item .review-q {
+    flex: 1;
+    font-size: 1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gray-800);
+}
+
+.review-item .review-q .fraction {
+    font-size: 1rem;
+}
+
+.review-item .review-answer {
+    font-size: 0.85rem;
+}
+
+.review-answer .your-answer {
+    color: var(--red);
+}
+
+.review-answer .correct-answer {
+    color: var(--green-dark);
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #f5f5f5;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--beige);
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--teal);
+}
+
+/* ============================================
+   STATS SCREEN
+   ============================================ */
+
+.stats-content {
+    text-align: center;
+    padding: 32px;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-xl);
+    border: 1px solid rgba(229, 231, 235, 0.5);
+}
+
+.stats-content h2 {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    color: var(--teal);
+    margin-bottom: 20px;
+}
+
+.stats-summary {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.stat-box {
+    background: var(--beige-light);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    min-width: 120px;
+    text-align: center;
+}
+
+.stat-box .stat-value {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--teal);
+}
+
+.stat-box .stat-label {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    margin-top: 4px;
+}
+
+.stats-daily-list {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.stats-daily-list h3 {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--teal);
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.daily-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: var(--gray-50);
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+    border: 1px solid var(--gray-200);
+}
+
+.daily-date {
+    font-weight: 600;
+    color: var(--gray-800);
+    font-size: 0.9rem;
+}
+
+.daily-stats {
+    display: flex;
+    gap: 16px;
+    font-size: 0.85rem;
+    color: var(--gray-500);
+}
+
+.daily-stats span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.daily-correct { color: var(--green-dark); font-weight: 600; }
+.daily-wrong { color: var(--red); font-weight: 600; }
+
+.stats-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.stats-empty {
+    color: var(--gray-400);
+    font-size: 0.95rem;
+    padding: 24px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    .title-main { font-size: 2rem; }
+    .subtitle { font-size: 0.95rem; }
+    .gesture-preview { gap: 10px; }
+    .gesture-card { padding: 16px 18px; min-width: 110px; }
+    .gesture-icon { font-size: 2rem; }
+    .gesture-symbol { font-size: 1.6rem; }
+    .question-card { padding: 20px 24px; gap: 14px; }
+    .question-left, .question-right { font-size: 1.8rem; }
+    .camera-container { width: 280px; height: 210px; }
+    .game-bottom { flex-direction: column; gap: 12px; }
+    .camera-section { width: 280px; }
+    .gesture-status { position: static; transform: none; width: auto; margin-top: 8px; }
+    .instructions-steps { flex-direction: column; align-items: center; }
+    .step { max-width: 100%; }
+    .practice-camera-row { flex-direction: column; }
+    .practice-result { position: static; transform: none; width: auto; margin-top: 8px; }
+    .feedback-content { padding: 28px 36px; margin: 0 16px; }
+    .result-content, .review-content { margin: 0 16px; }
+}
+
+@media (max-width: 480px) {
+    .title-main { font-size: 1.6rem; }
+    .question-left, .question-right { font-size: 1.4rem; }
+    .question-card { padding: 16px; gap: 10px; }
+    .dot-pulse { width: 40px; height: 40px; line-height: 40px; font-size: 1.3rem; }
+    .btn-large { padding: 12px 28px; font-size: 1rem; }
+    .camera-container { width: 240px; height: 180px; }
+}
+    </style>
+</head>
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div id="screen-loading" class="screen active">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h2>Sistem Başlatılıyor...</h2>
+            <p id="loading-status">Kamera ve Yapay Zeka Hazırlanıyor</p>
+        </div>
+    </div>
+
+    <!-- WELCOME SCREEN -->
+    <div id="screen-welcome" class="screen">
+        <div class="welcome-content">
+            <h1 class="title-main">Kesirleri Karşılaştır!</h1>
+            <p class="subtitle">Elini kullanarak kesirleri, ondalıkları ve yüzdeleri karşılaştır</p>
+            <div class="gesture-preview">
+                <div class="gesture-card">
+                    <div class="gesture-icon">👎</div>
+                    <div class="gesture-label">Baş Parmak Aşağı</div>
+                    <div class="gesture-symbol">&lt;</div>
+                    <div class="gesture-desc">Küçüktür</div>
+                </div>
+                <div class="gesture-card">
+                    <div class="gesture-icon">👍</div>
+                    <div class="gesture-label">Baş Parmak Yukarı</div>
+                    <div class="gesture-symbol">&gt;</div>
+                    <div class="gesture-desc">Büyüktür</div>
+                </div>
+                <div class="gesture-card">
+                    <div class="gesture-icon">🖐️</div>
+                    <div class="gesture-label">Açık Avuç</div>
+                    <div class="gesture-symbol">=</div>
+                    <div class="gesture-desc">Eşittir</div>
+                </div>
+            </div>
+            <button id="btn-start" class="btn btn-primary btn-large">Oyunu Başlat</button>
+            <br>
+            <button id="btn-stats" class="btn btn-secondary" style="margin-top: 12px;">İstatistiklerim</button>
+        </div>
+    </div>
+
+    <!-- STATS SCREEN -->
+    <div id="screen-stats" class="screen">
+        <div class="stats-content">
+            <h2>İstatistiklerim</h2>
+            <div class="stats-summary" id="stats-summary"></div>
+            <div class="stats-daily-list" id="stats-daily-list"></div>
+            <div class="stats-actions">
+                <button id="btn-stats-back" class="btn btn-secondary">Geri Dön</button>
+                <button id="btn-stats-clear" class="btn btn-secondary" style="color: var(--red); border-color: var(--red-light);">Verileri Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- INSTRUCTIONS SCREEN -->
+    <div id="screen-instructions" class="screen">
+        <div class="instructions-content">
+            <h2>Nasıl Oynanır?</h2>
+            <div class="instructions-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <p>Ekranda bir karşılaştırma sorusu göreceksin</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <p>Hangi sayının daha büyük olduğuna karar ver</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <p>Baş parmak yukarı, aşağı veya açık avuç yap ve 1.5 saniye tut</p>
+                </div>
+            </div>
+
+            <div class="practice-area">
+                <h3>Hadi Deneyelim!</h3>
+                <p>Elini kameraya göster ve işaretlerin algılandığını kontrol et</p>
+                <div class="practice-camera-row">
+                    <div class="camera-container" id="practice-camera">
+                        <video id="practice-video" autoplay playsinline></video>
+                        <canvas id="practice-canvas"></canvas>
+                    </div>
+                    <div class="practice-result">
+                        <div id="practice-detected" class="detected-gesture">?</div>
+                        <p id="practice-label">Bir işaret göster</p>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btn-ready" class="btn btn-primary btn-large">Hazırım, Başlayalım!</button>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="screen-game" class="screen">
+        <div class="game-header">
+            <div class="progress-info">
+                <span id="question-counter">Soru 1 / 17</span>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+            <div class="score-display">
+                <span id="score-display">Puan: 0</span>
+            </div>
+        </div>
+
+        <div class="game-body">
+            <div class="question-card" id="question-card">
+                <div class="question-left" id="question-left"></div>
+                <div class="question-dots">
+                    <span class="dot-pulse">?</span>
+                </div>
+                <div class="question-right" id="question-right"></div>
+            </div>
+
+            <div class="game-bottom">
+                <div class="camera-section">
+                    <div class="camera-container" id="game-camera">
+                        <video id="game-video" autoplay playsinline></video>
+                        <canvas id="game-canvas"></canvas>
+                        <div class="hold-progress" id="hold-progress">
+                            <svg viewBox="0 0 100 100">
+                                <circle class="hold-bg" cx="50" cy="50" r="45"/>
+                                <circle class="hold-fg" id="hold-circle" cx="50" cy="50" r="45"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="gesture-status">
+                        <div id="detected-symbol" class="detected-gesture">?</div>
+                        <p id="gesture-hint">Elini kameraya göster</p>
+                    </div>
+                </div>
+                <div class="gesture-guide">
+                    <div class="guide-item">
+                        <span class="guide-icon">👎</span>
+                        <span class="guide-text">Aşağı = &lt;</span>
+                    </div>
+                    <div class="guide-item">
+                        <span class="guide-icon">👍</span>
+                        <span class="guide-text">Yukarı = &gt;</span>
+                    </div>
+                    <div class="guide-item">
+                        <span class="guide-icon">🖐️</span>
+                        <span class="guide-text">Avuç = =</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fallback buttons -->
+            <div id="fallback-buttons" class="fallback-buttons hidden">
+                <p class="fallback-label">Kamera kullanılamıyor - butonlarla oyna:</p>
+                <div class="fallback-row">
+                    <button class="btn btn-fallback" data-answer="<">&lt; Küçüktür</button>
+                    <button class="btn btn-fallback" data-answer="=">&equals; Eşittir</button>
+                    <button class="btn btn-fallback" data-answer=">">&gt; Büyüktür</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEEDBACK OVERLAY -->
+    <div id="feedback-overlay" class="feedback-overlay hidden">
+        <div id="feedback-content" class="feedback-content">
+            <div id="feedback-icon" class="feedback-icon"></div>
+            <div id="feedback-text" class="feedback-text"></div>
+            <div id="feedback-detail" class="feedback-detail"></div>
+        </div>
+    </div>
+
+    <!-- CONFETTI CANVAS -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- RESULT SCREEN -->
+    <div id="screen-result" class="screen">
+        <div class="result-content">
+            <h2>Tebrikler!</h2>
+            <div class="result-score" id="result-score"></div>
+            <div class="result-stars" id="result-stars"></div>
+            <div class="result-message" id="result-message"></div>
+            <div class="result-details" id="result-details"></div>
+            <button id="btn-replay" class="btn btn-primary btn-large">Tekrar Oyna</button>
+            <button id="btn-review" class="btn btn-secondary">Yanlışlarımı Gör</button>
+        </div>
+    </div>
+
+    <!-- REVIEW SCREEN -->
+    <div id="screen-review" class="screen">
+        <div class="review-content">
+            <h2>Yanlış Cevaplar</h2>
+            <div id="review-list" class="review-list"></div>
+            <button id="btn-back-result" class="btn btn-secondary">Geri Dön</button>
+        </div>
+    </div>
+
+    <script>
+// ============================================
+// MediaPipe - Lazy load (init sırasında yüklenecek)
+// ============================================
+let HandLandmarker = null, FilesetResolver = null;
+
+// ============================================
+// AUDIO
+// ============================================
+let audioCtx = null;
+function getContext() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+}
+function resumeAudio() {
+    const ctx = getContext();
+    if (ctx.state === 'suspended') ctx.resume();
+}
+function playNote(freq, duration, startTime, type = 'sine', volume = 0.3) {
+    const ctx = getContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(volume, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration);
+}
+function playSuccessSound() {
+    const ctx = getContext(); const now = ctx.currentTime;
+    playNote(523.25, 0.15, now); playNote(659.25, 0.15, now + 0.12);
+    playNote(783.99, 0.15, now + 0.24); playNote(1046.50, 0.25, now + 0.36, 'sine', 0.25);
+}
+function playFailSound() {
+    const ctx = getContext(); const now = ctx.currentTime;
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = 'sawtooth'; osc.frequency.value = 200;
+    gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.5);
+}
+function playTickSound() { const ctx = getContext(); playNote(880, 0.05, ctx.currentTime, 'square', 0.1); }
+function playConfirmSound() {
+    const ctx = getContext(); const now = ctx.currentTime;
+    playNote(880, 0.1, now, 'sine', 0.2); playNote(1100, 0.15, now + 0.08, 'sine', 0.2);
+}
+function playStartSound() {
+    const ctx = getContext(); const now = ctx.currentTime;
+    playNote(440, 0.1, now, 'sine', 0.2); playNote(554.37, 0.1, now + 0.1, 'sine', 0.2);
+    playNote(659.25, 0.15, now + 0.2, 'sine', 0.25);
+}
+
+// ============================================
+// QUESTIONS
+// ============================================
+function toDecimal(val) {
+    switch (val.type) {
+        case 'fraction': return val.numerator / val.denominator;
+        case 'mixed': return val.whole + (val.numerator / val.denominator);
+        case 'decimal': return val.value;
+        case 'percent': return val.value / 100;
+        default: return 0;
+    }
+}
+function computeAnswer(left, right) {
+    const l = toDecimal(left), r = toDecimal(right), epsilon = 1e-9;
+    if (Math.abs(l - r) < epsilon) return '=';
+    return l < r ? '<' : '>';
+}
+function renderValue(val) {
+    switch (val.type) {
+        case 'fraction':
+            return `<span class="fraction"><span class="numerator">${val.numerator}</span><span class="denominator">${val.denominator}</span></span>`;
+        case 'mixed':
+            return `<span class="mixed-number"><span class="whole">${val.whole}</span><span class="fraction"><span class="numerator">${val.numerator}</span><span class="denominator">${val.denominator}</span></span></span>`;
+        case 'decimal':
+            return `<span class="decimal-value">${val.display || String(val.value).replace('.', ',')}</span>`;
+        case 'percent':
+            return `<span class="percent-value">%${val.value}</span>`;
+        default: return '';
+    }
+}
+
+const rawQuestions = [
+    { left: { type: 'fraction', numerator: 8, denominator: 5 }, right: { type: 'mixed', whole: 2, numerator: 1, denominator: 6 } },
+    { left: { type: 'mixed', whole: 3, numerator: 1, denominator: 5 }, right: { type: 'fraction', numerator: 15, denominator: 4 } },
+    { left: { type: 'fraction', numerator: 7, denominator: 15 }, right: { type: 'fraction', numerator: 11, denominator: 15 } },
+    { left: { type: 'fraction', numerator: 13, denominator: 17 }, right: { type: 'fraction', numerator: 11, denominator: 17 } },
+    { left: { type: 'fraction', numerator: 5, denominator: 8 }, right: { type: 'fraction', numerator: 5, denominator: 12 } },
+    { left: { type: 'fraction', numerator: 14, denominator: 5 }, right: { type: 'fraction', numerator: 14, denominator: 9 } },
+    { left: { type: 'fraction', numerator: 18, denominator: 50 }, right: { type: 'percent', value: 36 } },
+    { left: { type: 'fraction', numerator: 11, denominator: 20 }, right: { type: 'percent', value: 56 } },
+    { left: { type: 'decimal', value: 1.3, display: '1,3' }, right: { type: 'fraction', numerator: 7, denominator: 5 } },
+    { left: { type: 'fraction', numerator: 4, denominator: 5 }, right: { type: 'decimal', value: 0.91, display: '0,91' } },
+    { left: { type: 'fraction', numerator: 4, denominator: 25 }, right: { type: 'decimal', value: 0.12, display: '0,12' } },
+    { left: { type: 'percent', value: 85 }, right: { type: 'percent', value: 81 } },
+    { left: { type: 'percent', value: 19 }, right: { type: 'percent', value: 21 } },
+    { left: { type: 'percent', value: 41 }, right: { type: 'decimal', value: 0.4, display: '0,4' } },
+    { left: { type: 'decimal', value: 0.57, display: '0,57' }, right: { type: 'percent', value: 48 } },
+    { left: { type: 'decimal', value: 0.75, display: '0,75' }, right: { type: 'decimal', value: 0.62, display: '0,62' } },
+    { left: { type: 'decimal', value: 0.8, display: '0,8' }, right: { type: 'decimal', value: 0.80, display: '0,80' } }
+];
+
+const allQuestions = rawQuestions.map((q, i) => ({
+    id: i + 1, left: q.left, right: q.right, correctAnswer: computeAnswer(q.left, q.right)
+}));
+const TOTAL_QUESTIONS = allQuestions.length;
+
+function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+function getShuffledQuestions() { return shuffle(allQuestions); }
+
+// ============================================
+// GESTURE DETECTION
+// ============================================
+let handLandmarker = null;
+let videoStream = null;
+let lastVideoTime = -1;
+let animFrameId = null;
+
+const GESTURE_HISTORY_SIZE = 8;
+const STABILITY_THRESHOLD = 0.6;
+let gestureHistory = [];
+
+const THUMB_TIP = 4, THUMB_IP = 3, THUMB_MCP = 2;
+const INDEX_TIP = 8, MIDDLE_TIP = 12, RING_TIP = 16, PINKY_TIP = 20;
+const INDEX_MCP = 5, MIDDLE_MCP = 9, RING_MCP = 13, PINKY_MCP = 17;
+
+let onGestureDetected = null;
+let onHandDetected = null;
+
+async function initHandLandmarker(statusCallback) {
+    statusCallback?.('Yapay zeka modeli yükleniyor...');
+    const vision = await FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm"
+    );
+    handLandmarker = await HandLandmarker.createFromOptions(vision, {
+        baseOptions: {
+            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+            delegate: "GPU"
+        },
+        runningMode: "VIDEO",
+        numHands: 1
+    });
+    statusCallback?.('Model hazır!');
+}
+
+async function startCamera(videoElement) {
+    const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }
+    });
+    videoStream = stream;
+    videoElement.srcObject = stream;
+    return new Promise((resolve) => {
+        videoElement.onloadeddata = () => { videoElement.play(); resolve(); };
+    });
+}
+
+function stopCamera() {
+    if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
+    if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+}
+
+function dist(a, b) { return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2); }
+
+function isHandVisible(landmarks) {
+    const wrist = landmarks[0], middleMcp = landmarks[MIDDLE_MCP];
+    const handSize = dist(wrist, middleMcp);
+    if (handSize < 0.05) return false;
+    if (wrist.x < 0.02 || wrist.x > 0.98 || wrist.y < 0.02 || wrist.y > 0.98) return false;
+    return true;
+}
+
+function isFingerExtended(landmarks, tipIdx, mcpIdx) {
+    const wrist = landmarks[0];
+    const tipDist = dist(landmarks[tipIdx], wrist);
+    const mcpDist = dist(landmarks[mcpIdx], wrist);
+    return tipDist > mcpDist * 1.2;
+}
+
+function getThumbDirection(landmarks) {
+    const tip = landmarks[THUMB_TIP];
+    const cmc = landmarks[1];
+    const dx = tip.x - cmc.x, dy = tip.y - cmc.y;
+    const length = Math.sqrt(dx * dx + dy * dy);
+    if (length < 0.02) return 'neutral';
+    const angle = Math.atan2(dy, dx);
+    const DEG_THRESHOLD = 40 * (Math.PI / 180);
+    if (angle < (-Math.PI / 2 + DEG_THRESHOLD) && angle > (-Math.PI / 2 - DEG_THRESHOLD)) return 'up';
+    if (angle > (Math.PI / 2 - DEG_THRESHOLD) && angle < (Math.PI / 2 + DEG_THRESHOLD)) return 'down';
+    return 'neutral';
+}
+
+function classifyGesture(landmarks) {
+    if (!landmarks || landmarks.length === 0) return null;
+    if (!isHandVisible(landmarks)) return null;
+    const indexOpen = isFingerExtended(landmarks, INDEX_TIP, INDEX_MCP);
+    const middleOpen = isFingerExtended(landmarks, MIDDLE_TIP, MIDDLE_MCP);
+    const ringOpen = isFingerExtended(landmarks, RING_TIP, RING_MCP);
+    const pinkyOpen = isFingerExtended(landmarks, PINKY_TIP, PINKY_MCP);
+    const openCount = [indexOpen, middleOpen, ringOpen, pinkyOpen].filter(Boolean).length;
+    if (openCount >= 3) return '=';
+    if (openCount <= 1) {
+        const thumbDir = getThumbDirection(landmarks);
+        if (thumbDir === 'up') return '>';
+        if (thumbDir === 'down') return '<';
+    }
+    return null;
+}
+
+function getStableGesture(currentGesture) {
+    gestureHistory.push(currentGesture);
+    if (gestureHistory.length > GESTURE_HISTORY_SIZE) gestureHistory.shift();
+    const counts = {};
+    gestureHistory.forEach(g => { if (g) counts[g] = (counts[g] || 0) + 1; });
+    for (const [gesture, count] of Object.entries(counts)) {
+        if (count >= GESTURE_HISTORY_SIZE * STABILITY_THRESHOLD) return gesture;
+    }
+    return null;
+}
+
+function resetGestureHistory() { gestureHistory = []; }
+
+function processFrame(videoElement) {
+    if (!handLandmarker || !videoElement || videoElement.readyState < 2) {
+        animFrameId = requestAnimationFrame(() => processFrame(videoElement)); return;
+    }
+    const now = performance.now();
+    if (videoElement.currentTime === lastVideoTime) {
+        animFrameId = requestAnimationFrame(() => processFrame(videoElement)); return;
+    }
+    lastVideoTime = videoElement.currentTime;
+    const results = handLandmarker.detectForVideo(videoElement, now);
+    if (results.landmarks && results.landmarks.length > 0) {
+        const landmarks = results.landmarks[0];
+        const rawGesture = classifyGesture(landmarks);
+        const stableGesture = getStableGesture(rawGesture);
+        const handLabels = results.handednesses.map(h => h[0]?.categoryName);
+        onHandDetected?.(true, results.landmarks, handLabels);
+        onGestureDetected?.(stableGesture, rawGesture);
+    } else {
+        onHandDetected?.(false, null, []);
+        onGestureDetected?.(null, null);
+        gestureHistory = [];
+    }
+    animFrameId = requestAnimationFrame(() => processFrame(videoElement));
+}
+
+function startDetection(videoElement, gestureCallback, handCallback) {
+    onGestureDetected = gestureCallback; onHandDetected = handCallback;
+    lastVideoTime = -1; gestureHistory = [];
+    processFrame(videoElement);
+}
+
+function stopDetection() {
+    if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+    onGestureDetected = null; onHandDetected = null;
+}
+
+// ============================================
+// UI
+// ============================================
+const screens = {
+    loading: document.getElementById('screen-loading'),
+    welcome: document.getElementById('screen-welcome'),
+    stats: document.getElementById('screen-stats'),
+    instructions: document.getElementById('screen-instructions'),
+    game: document.getElementById('screen-game'),
+    result: document.getElementById('screen-result'),
+    review: document.getElementById('screen-review')
+};
+const questionCard = document.getElementById('question-card');
+const questionLeft = document.getElementById('question-left');
+const questionRight = document.getElementById('question-right');
+const questionCounter = document.getElementById('question-counter');
+const progressFill = document.getElementById('progress-fill');
+const scoreDisplay = document.getElementById('score-display');
+const dotPulse = document.querySelector('.dot-pulse');
+const feedbackOverlay = document.getElementById('feedback-overlay');
+const feedbackContent = document.getElementById('feedback-content');
+const feedbackIcon = document.getElementById('feedback-icon');
+const feedbackText = document.getElementById('feedback-text');
+const feedbackDetail = document.getElementById('feedback-detail');
+const detectedSymbol = document.getElementById('detected-symbol');
+const gestureHint = document.getElementById('gesture-hint');
+const holdProgress = document.getElementById('hold-progress');
+const holdCircle = document.getElementById('hold-circle');
+const practiceDetected = document.getElementById('practice-detected');
+const practiceLabel = document.getElementById('practice-label');
+const resultScore = document.getElementById('result-score');
+const resultStars = document.getElementById('result-stars');
+const resultMessage = document.getElementById('result-message');
+const resultDetails = document.getElementById('result-details');
+const reviewList = document.getElementById('review-list');
+const confettiCanvas = document.getElementById('confetti-canvas');
+const confettiCtx = confettiCanvas.getContext('2d');
+const loadingStatusEl = document.getElementById('loading-status');
+
+const praiseMessages = ['Harika!', 'Süper!', 'Mükemmel!', 'Aferin!', 'Bravo!', 'Çok İyi!', 'Tebrikler!', 'Muhteşem!'];
+const failMessages = ['Tekrar Dene!', 'Yaklaştın!', 'Bir Daha Dene!', 'Olsun, Devam!'];
+
+function showScreen(name) {
+    Object.values(screens).forEach(s => s.classList.remove('active'));
+    if (screens[name]) screens[name].classList.add('active');
+}
+function updateLoadingStatus(text) { loadingStatusEl.textContent = text; }
+function renderQuestion(question, index) {
+    questionLeft.innerHTML = renderValue(question.left);
+    questionRight.innerHTML = renderValue(question.right);
+    dotPulse.textContent = '?'; dotPulse.style.color = ''; dotPulse.style.borderColor = '';
+    questionCounter.textContent = `Soru ${index + 1} / ${TOTAL_QUESTIONS}`;
+    progressFill.style.width = `${((index) / TOTAL_QUESTIONS) * 100}%`;
+    questionCard.style.animation = 'none'; questionCard.offsetHeight;
+    questionCard.style.animation = 'card-enter 0.5s ease';
+    questionCard.classList.remove('shake', 'correct-flash');
+}
+function updateScore(s) { scoreDisplay.textContent = `Puan: ${s}`; }
+function updateDetectedGesture(symbol, isActive) {
+    detectedSymbol.textContent = symbol || '?';
+    isActive ? detectedSymbol.classList.add('active') : detectedSymbol.classList.remove('active');
+}
+function updateGestureHint(text) { gestureHint.textContent = text; }
+function updateHoldProgress(progress) {
+    if (progress > 0) {
+        holdProgress.classList.add('visible');
+        holdCircle.style.strokeDashoffset = 283 - (283 * progress);
+    } else {
+        holdProgress.classList.remove('visible');
+        holdCircle.style.strokeDashoffset = 283;
+    }
+}
+function updatePracticeGesture(symbol, label) {
+    practiceDetected.textContent = symbol || '?';
+    practiceLabel.textContent = label || 'Bir işaret göster';
+    (symbol && symbol !== '?') ? practiceDetected.classList.add('active') : practiceDetected.classList.remove('active');
+}
+function showFeedback(isCorrect, correctAnswer, userAnswer) {
+    feedbackOverlay.classList.remove('hidden');
+    feedbackContent.className = 'feedback-content ' + (isCorrect ? 'correct' : 'incorrect');
+    if (isCorrect) {
+        feedbackIcon.textContent = '\u2714'; feedbackIcon.style.color = '#4CAF50';
+        feedbackText.textContent = praiseMessages[Math.floor(Math.random() * praiseMessages.length)];
+        feedbackDetail.textContent = '';
+        questionCard.classList.add('correct-flash');
+        dotPulse.textContent = correctAnswer; dotPulse.style.color = '#4CAF50'; dotPulse.style.borderColor = '#4CAF50';
+        launchConfetti();
+    } else {
+        feedbackIcon.textContent = '\u2718'; feedbackIcon.style.color = '#F44336';
+        feedbackText.textContent = failMessages[Math.floor(Math.random() * failMessages.length)];
+        feedbackDetail.textContent = `Doğru cevap: ${correctAnswer}`;
+        questionCard.classList.add('shake');
+        dotPulse.textContent = userAnswer; dotPulse.style.color = '#F44336'; dotPulse.style.borderColor = '#F44336';
+    }
+}
+function hideFeedback() {
+    feedbackOverlay.classList.add('hidden');
+    questionCard.classList.remove('shake', 'correct-flash');
+}
+function showResults(sc, total, wrong) {
+    resultScore.textContent = `${sc} / ${total}`;
+    const ratio = sc / total;
+    let stars = ratio >= 0.9 ? 5 : ratio >= 0.75 ? 4 : ratio >= 0.6 ? 3 : ratio >= 0.4 ? 2 : 1;
+    resultStars.textContent = '\u2B50'.repeat(stars) + '\u2606'.repeat(5 - stars);
+    if (ratio >= 0.9) resultMessage.textContent = 'Muhteşem! Kesir ustası oldun!';
+    else if (ratio >= 0.75) resultMessage.textContent = 'Çok iyi! Neredeyse mükemmel!';
+    else if (ratio >= 0.6) resultMessage.textContent = 'İyi iş! Biraz daha pratik yapabilirsin.';
+    else if (ratio >= 0.4) resultMessage.textContent = 'Fena değil! Tekrar deneyerek gelişebilirsin.';
+    else resultMessage.textContent = 'Devam et! Pratik yapmaya devam et!';
+    resultDetails.textContent = `${total} sorudan ${sc} tanesini doğru bildin.`;
+    const btnReview = document.getElementById('btn-review');
+    wrong.length > 0 ? btnReview.classList.remove('hidden') : btnReview.classList.add('hidden');
+    progressFill.style.width = '100%';
+    showScreen('result');
+}
+function showReview(wrong) {
+    reviewList.innerHTML = '';
+    wrong.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'review-item';
+        div.innerHTML = `
+            <div class="review-q">
+                ${renderValue(item.question.left)}
+                <span style="font-size:1.5rem; font-weight:900; color: #F44336;">${item.userAnswer}</span>
+                ${renderValue(item.question.right)}
+            </div>
+            <div class="review-answer">
+                <div class="your-answer">Senin cevabın: ${item.userAnswer}</div>
+                <div class="correct-answer">Doğru cevap: ${item.question.correctAnswer}</div>
+            </div>`;
+        reviewList.appendChild(div);
+    });
+    showScreen('review');
+}
+function showFallbackButtons() {
+    document.getElementById('fallback-buttons').classList.remove('hidden');
+    document.querySelectorAll('.camera-section, .gesture-guide').forEach(el => el.classList.add('hidden'));
+}
+
+// Confetti
+let confettiParticles = [], confettiAnimId = null;
+function resizeConfettiCanvas() { confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeConfettiCanvas);
+resizeConfettiCanvas();
+function launchConfetti() {
+    confettiParticles = [];
+    const colors = ['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1', '#FF9800', '#E040FB', '#00E676'];
+    for (let i = 0; i < 80; i++) {
+        confettiParticles.push({
+            x: Math.random() * confettiCanvas.width, y: -20 - Math.random() * 100,
+            w: 6 + Math.random() * 8, h: 4 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * 6, vy: 2 + Math.random() * 4,
+            rotation: Math.random() * 360, rotSpeed: (Math.random() - 0.5) * 10, life: 1
+        });
+    }
+    if (!confettiAnimId) animateConfetti();
+}
+function animateConfetti() {
+    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    confettiParticles = confettiParticles.filter(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.1; p.rotation += p.rotSpeed; p.life -= 0.005;
+        if (p.life <= 0 || p.y > confettiCanvas.height + 20) return false;
+        confettiCtx.save(); confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rotation * Math.PI) / 180);
+        confettiCtx.globalAlpha = p.life; confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); confettiCtx.restore();
+        return true;
+    });
+    if (confettiParticles.length > 0) confettiAnimId = requestAnimationFrame(animateConfetti);
+    else { confettiAnimId = null; confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); }
+}
+
+// ============================================
+// APP - State Machine
+// ============================================
+const HOLD_DURATION = 1500;
+let state = 'loading';
+let questions = [], currentQuestionIndex = 0, score = 0, wrongAnswers = [];
+let cameraAvailable = false;
+let holdGesture = null, holdStartTime = 0, holdConfirmed = false, lastTickTime = 0;
+let isLocked = false, activeVideo = null;
+
+async function init() {
+    showScreen('loading');
+    try {
+        // MediaPipe'ı dinamik olarak yükle
+        updateLoadingStatus('Yapay zeka modeli yükleniyor...');
+        const mp = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs");
+        HandLandmarker = mp.HandLandmarker;
+        FilesetResolver = mp.FilesetResolver;
+        await initHandLandmarker((s) => updateLoadingStatus(s));
+        updateLoadingStatus('Kamera kontrol ediliyor...');
+        try {
+            const testStream = await navigator.mediaDevices.getUserMedia({ video: true });
+            testStream.getTracks().forEach(t => t.stop());
+            cameraAvailable = true;
+            updateLoadingStatus('Her şey hazır!');
+        } catch (e) {
+            cameraAvailable = false;
+            updateLoadingStatus('Kamera bulunamadı - butonlarla oynayabilirsin');
+        }
+        setTimeout(() => { state = 'welcome'; showScreen('welcome'); }, 800);
+    } catch (error) {
+        console.error('Başlatma hatası:', error);
+        cameraAvailable = false;
+        updateLoadingStatus('Butonlarla oynayabilirsin!');
+        setTimeout(() => { state = 'welcome'; showScreen('welcome'); }, 1500);
+    }
+}
+
+// Event Listeners
+document.getElementById('btn-start').addEventListener('click', async () => {
+    resumeAudio();
+    if (cameraAvailable) { state = 'instructions'; showScreen('instructions'); await setupPracticeCamera(); }
+    else startGame();
+});
+document.getElementById('btn-ready').addEventListener('click', () => { stopDetection(); startGame(); });
+document.getElementById('btn-replay').addEventListener('click', () => { resumeAudio(); startGame(); });
+document.getElementById('btn-review').addEventListener('click', () => { state = 'review'; showReview(wrongAnswers); });
+document.getElementById('btn-back-result').addEventListener('click', () => { state = 'result'; showScreen('result'); });
+document.querySelectorAll('.btn-fallback').forEach(btn => {
+    btn.addEventListener('click', () => { if (isLocked || state !== 'playing') return; submitAnswer(btn.dataset.answer); });
+});
+document.addEventListener('keydown', (e) => {
+    if (isLocked || state !== 'playing') return;
+    let answer = null;
+    if (e.key === '1' || e.key === 'ArrowLeft') answer = '<';
+    else if (e.key === '2' || e.key === 'ArrowRight') answer = '>';
+    else if (e.key === '3' || e.key === 'ArrowUp' || e.key === ' ') answer = '=';
+    if (answer) submitAnswer(answer);
+});
+
+async function setupPracticeCamera() {
+    if (!cameraAvailable) return;
+    const video = document.getElementById('practice-video');
+    try {
+        await startCamera(video);
+        startDetection(video, (stableGesture, rawGesture) => {
+            if (stableGesture) {
+                const labels = { '<': '👎 Küçüktür (<)', '>': '👍 Büyüktür (>)', '=': '🖐️ Eşittir (=)' };
+                updatePracticeGesture(stableGesture, labels[stableGesture]);
+            } else if (rawGesture) {
+                const labels = { '<': '👎 Aşağı', '>': '👍 Yukarı', '=': '🖐️ Avuç' };
+                updatePracticeGesture(rawGesture, `${labels[rawGesture] || ''} - Biraz daha tut...`);
+            } else {
+                updatePracticeGesture('?', 'Elini kaldır');
+            }
+        }, () => {});
+    } catch (e) { console.warn('Practice kamera hatası:', e); }
+}
+
+function startGame() {
+    playStartSound();
+    questions = getShuffledQuestions(); currentQuestionIndex = 0; score = 0;
+    wrongAnswers = []; isLocked = false; holdGesture = null; holdStartTime = 0; holdConfirmed = false;
+    updateScore(0); state = 'playing'; showScreen('game');
+    if (cameraAvailable) setupGameCamera(); else showFallbackButtons();
+    loadCurrentQuestion();
+}
+
+async function setupGameCamera() {
+    const video = document.getElementById('game-video');
+    try { await startCamera(video); activeVideo = video; startDetection(video, onGameGestureDetected, () => {}); }
+    catch (e) { cameraAvailable = false; showFallbackButtons(); }
+}
+
+function loadCurrentQuestion() {
+    if (currentQuestionIndex >= questions.length) { endGame(); return; }
+    renderQuestion(questions[currentQuestionIndex], currentQuestionIndex);
+    holdGesture = null; holdStartTime = 0; holdConfirmed = false; lastTickTime = 0; isLocked = false;
+    resetGestureHistory(); updateHoldProgress(0); updateDetectedGesture('?', false); updateGestureHint('Elini kaldır');
+}
+
+function onGameGestureDetected(stableGesture, rawGesture) {
+    if (isLocked || state !== 'playing') return;
+    if (stableGesture) {
+        updateDetectedGesture(stableGesture, true);
+        const symbolNames = { '<': '👎 Küçüktür', '>': '👍 Büyüktür', '=': '🖐️ Eşittir' };
+        updateGestureHint(`${symbolNames[stableGesture]} - Tut!`);
+        const now = performance.now();
+        if (holdGesture === stableGesture) {
+            const elapsed = now - holdStartTime;
+            const progress = Math.min(elapsed / HOLD_DURATION, 1);
+            updateHoldProgress(progress);
+            if (now - lastTickTime > 300 && progress < 1) { playTickSound(); lastTickTime = now; }
+            if (progress >= 1 && !holdConfirmed) { holdConfirmed = true; playConfirmSound(); submitAnswer(stableGesture); }
+        } else {
+            holdGesture = stableGesture; holdStartTime = now; holdConfirmed = false; lastTickTime = 0; updateHoldProgress(0);
+        }
+    } else {
+        if (rawGesture) { updateDetectedGesture(rawGesture, false); updateGestureHint('Elini sabit tut...'); }
+        else { updateDetectedGesture('?', false); updateGestureHint('Elini kaldır'); }
+        holdGesture = null; holdStartTime = 0; holdConfirmed = false; updateHoldProgress(0);
+    }
+}
+
+function submitAnswer(answer) {
+    if (isLocked || state !== 'playing') return;
+    isLocked = true;
+    const question = questions[currentQuestionIndex];
+    const isCorrect = answer === question.correctAnswer;
+    if (isCorrect) { score++; updateScore(score); playSuccessSound(); }
+    else { playFailSound(); wrongAnswers.push({ question, userAnswer: answer }); }
+    showFeedback(isCorrect, question.correctAnswer, answer);
+    updateHoldProgress(0); updateDetectedGesture(answer, true);
+    setTimeout(() => { hideFeedback(); currentQuestionIndex++; loadCurrentQuestion(); }, 2500);
+}
+
+function endGame() {
+    state = 'result'; stopDetection(); stopCamera();
+    saveGameResult(score, questions.length);
+    showResults(score, questions.length, wrongAnswers);
+}
+
+// ============================================
+// STATS - localStorage İstatistik Sistemi
+// ============================================
+const STATS_KEY = 'kesir-karsilastir-stats';
+
+function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getStats() {
+    try {
+        const raw = localStorage.getItem(STATS_KEY);
+        return raw ? JSON.parse(raw) : {};
+    } catch { return {}; }
+}
+
+function saveGameResult(correct, total) {
+    const stats = getStats();
+    const key = getTodayKey();
+    if (!stats[key]) {
+        stats[key] = { games: 0, correct: 0, total: 0 };
+    }
+    stats[key].games++;
+    stats[key].correct += correct;
+    stats[key].total += total;
+    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+}
+
+function clearStats() {
+    localStorage.removeItem(STATS_KEY);
+}
+
+function showStatsScreen() {
+    const stats = getStats();
+    const statsSummary = document.getElementById('stats-summary');
+    const statsDailyList = document.getElementById('stats-daily-list');
+
+    const days = Object.keys(stats).sort().reverse();
+
+    // Toplam istatistikler
+    let totalGames = 0, totalCorrect = 0, totalQuestions = 0;
+    days.forEach(day => {
+        totalGames += stats[day].games;
+        totalCorrect += stats[day].correct;
+        totalQuestions += stats[day].total;
+    });
+    const avgPercent = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+
+    statsSummary.innerHTML = `
+        <div class="stat-box">
+            <div class="stat-value">${totalGames}</div>
+            <div class="stat-label">Toplam Oyun</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value">${totalCorrect}</div>
+            <div class="stat-label">Toplam Doğru</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value">%${avgPercent}</div>
+            <div class="stat-label">Başarı Oranı</div>
+        </div>
+    `;
+
+    // Günlük liste
+    if (days.length === 0) {
+        statsDailyList.innerHTML = '<p class="stats-empty">Henüz oyun oynamadın. Hadi başlayalım!</p>';
+    } else {
+        let html = '<h3>Günlük Detay</h3>';
+        days.forEach(day => {
+            const d = stats[day];
+            const wrong = d.total - d.correct;
+            const pct = d.total > 0 ? Math.round((d.correct / d.total) * 100) : 0;
+            // Tarihi formatla: 2026-02-03 → 03.02.2026
+            const parts = day.split('-');
+            const formatted = `${parts[2]}.${parts[1]}.${parts[0]}`;
+            html += `
+                <div class="daily-item">
+                    <div class="daily-date">${formatted}</div>
+                    <div class="daily-stats">
+                        <span>${d.games} oyun</span>
+                        <span class="daily-correct">${d.correct} doğru</span>
+                        <span class="daily-wrong">${wrong} yanlış</span>
+                        <span>%${pct}</span>
+                    </div>
+                </div>
+            `;
+        });
+        statsDailyList.innerHTML = html;
+    }
+
+    state = 'stats';
+    showScreen('stats');
+}
+
+// Stats event listeners
+document.getElementById('btn-stats').addEventListener('click', () => {
+    showStatsScreen();
+});
+document.getElementById('btn-stats-back').addEventListener('click', () => {
+    state = 'welcome';
+    showScreen('welcome');
+});
+document.getElementById('btn-stats-clear').addEventListener('click', () => {
+    if (confirm('Tüm istatistik verileri silinecek. Emin misin?')) {
+        clearStats();
+        showStatsScreen();
+    }
+});
+
+// START
+init();
+    </script>
+</body>
+</html>
